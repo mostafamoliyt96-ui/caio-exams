@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAIO Exam Engine</title>
+    <style>
+        :root {
+            --primary-color: #111bf5;
+            --bg-color: #f6f8fb;
+            --card-bg: #ffffff;
+            --text-color: #0b0b0f;
+            --border-color: #cad3e0;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0b0b0f;
+                --card-bg: #1a1a1e;
+                --text-color: #f6f8fb;
+                --border-color: #333;
+            }
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .exam-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            font-size: 0.875rem;
+            color: #6c768a;
+            margin-bottom: 20px;
+        }
+
+        .question-area {
+            margin-bottom: 24px;
+        }
+
+        .question-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .answer-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-color);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background: rgba(17, 27, 245, 0.05);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.02);
+        }
+        
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-area {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 32px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-view {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            background: var(--bg-color);
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6c768a;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="exam-container">
+        <!-- Loading State -->
+        <div id="loading">Loading exam...</div>
+
+        <!-- Exam View -->
+        <div id="exam-view" style="display: none;">
+            <div class="header">
+                <div id="exam-title" class="title">Exam</div>
+                <div id="timer" class="timer">00:00</div>
+            </div>
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div class="stats">
+                <span id="question-counter">Question 1 of 10</span>
+            </div>
+            <div class="question-area">
+                <div id="question-text" class="question-text"></div>
+                <div id="answer-area" class="answer-area"></div>
+            </div>
+            <div class="navigation">
+                <button id="prev-btn" class="btn btn-secondary">Previous</button>
+                <button id="next-btn" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div id="results-view" style="display: none;" class="results-view">
+            <h2 id="result-title">Exam Completed!</h2>
+            <div class="score-circle">
+                <span id="final-score">85%</span>
+            </div>
+            <div class="result-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Correct</div>
+                    <div id="correct-count" class="stat-value" style="color: var(--success-color);">8</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Wrong</div>
+                    <div id="wrong-count" class="stat-value" style="color: var(--error-color);">2</div>
+                </div>
+            </div>
+            <div class="navigation" style="justify-content: center; gap: 16px;">
+                <button id="retry-btn" class="btn btn-secondary">Retry</button>
+                <button id="download-btn" class="btn btn-primary">Download Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        let examData = null;
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let startTime = Date.now();
+        let timerInterval = null;
+
+        const elements = {
+            loading: document.getElementById('loading'),
+            examView: document.getElementById('exam-view'),
+            resultsView: document.getElementById('results-view'),
+            title: document.getElementById('exam-title'),
+            progressBar: document.getElementById('progress-bar'),
+            questionCounter: document.getElementById('question-counter'),
+            questionText: document.getElementById('question-text'),
+            answerArea: document.getElementById('answer-area'),
+            timer: document.getElementById('timer'),
+            prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            finalScore: document.getElementById('final-score'),
+            correctCount: document.getElementById('correct-count'),
+            wrongCount: document.getElementById('wrong-count'),
+            retryBtn: document.getElementById('retry-btn'),
+            downloadBtn: document.getElementById('download-btn')
+        };
+
+        // MCP Bridge Communication
+        const rpcRequest = (method, params) => {
+            return new Promise((resolve, reject) => {
+                const id = Math.floor(Math.random() * 1000000);
+                const handler = (event) => {
+                    if (event.data.id === id) {
+                        window.removeEventListener('message', handler);
+                        if (event.data.error) reject(event.data.error);
+                        else resolve(event.data.result);
+                    }
+                };
+                window.addEventListener('message', handler);
+                window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+            });
+        };
+
+        const updateUI = () => {
+            if (!examData) return;
+
+            const questions = examData.questions;
+            const currentQ = questions[currentQuestionIndex];
+
+            elements.title.textContent = examData.subject;
+            elements.questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            elements.progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            elements.questionText.textContent = currentQ.question;
+
+            // Render Answers based on type
+            elements.answerArea.innerHTML = '';
+            if (currentQ.type === 'multiple-choice' || currentQ.type === 'true-false' || currentQ.type === 'multiple-select') {
+                currentQ.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    
+                    const isSelected = Array.isArray(answers[currentQ.id]) 
+                        ? answers[currentQ.id].includes(option) 
+                        : answers[currentQ.id] === option;
+                        
+                    if (isSelected) btn.classList.add('selected');
+                    btn.textContent = option;
+                    btn.onclick = () => {
+                        if (currentQ.type === 'multiple-select') {
+                            let currentAnswers = answers[currentQ.id] || [];
+                            if (currentAnswers.includes(option)) {
+                                currentAnswers = currentAnswers.filter(a => a !== option);
+                            } else {
+                                currentAnswers.push(option);
+                            }
+                            selectAnswer(currentQ.id, currentAnswers);
+                        } else {
+                            selectAnswer(currentQ.id, option);
+                        }
+                    };
+                    elements.answerArea.appendChild(btn);
+                });
+            } else if (currentQ.type === 'fill-blank' || currentQ.type === 'short-answer' || currentQ.type === 'essay') {
+                const input = currentQ.type === 'essay' ? document.createElement('textarea') : document.createElement('input');
+                input.type = 'text';
+                input.className = 'option-btn';
+                input.style.width = '100%';
+                input.style.boxSizing = 'border-box';
+                if (currentQ.type === 'essay') input.style.minHeight = '100px';
+                input.placeholder = 'Type your answer here...';
+                input.value = answers[currentQ.id] || '';
+                input.oninput = (e) => selectAnswer(currentQ.id, e.target.value);
+                elements.answerArea.appendChild(input);
+            }
+
+            elements.prevBtn.disabled = currentQuestionIndex === 0;
+            elements.nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? 'Finish' : 'Next';
+            
+            // Sync state to ChatGPT
+            window.parent.postMessage({ 
+                jsonrpc: "2.0", 
+                method: "ui/update-model-context", 
+                params: { 
+                    examId: examData.id, 
+                    currentQuestionIndex, 
+                    totalQuestions: questions.length 
+                } 
+            }, "*");
+        };
+
+        const selectAnswer = (questionId, answer) => {
+            answers[questionId] = answer;
+            updateUI();
+            // Call MCP tool to sync answer
+            rpcRequest('tools/call', {
+                name: 'caio-submit-answer',
+                arguments: { examId: examData.id, questionId, answer }
+            });
+        };
+
+        const startTimer = () => {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const secs = String(elapsed % 60).padStart(2, '0');
+                elements.timer.textContent = `${mins}:${secs}`;
+            }, 1000);
+        };
+
+        const showResults = (results) => {
+            clearInterval(timerInterval);
+            elements.examView.style.display = 'none';
+            elements.resultsView.style.display = 'block';
+            elements.finalScore.textContent = `${results.score}%`;
+            elements.correctCount.textContent = results.correct;
+            elements.wrongCount.textContent = results.wrong;
+        };
+
+        elements.nextBtn.onclick = async () => {
+            if (currentQuestionIndex < examData.questions.length - 1) {
+                currentQuestionIndex++;
+                updateUI();
+            } else {
+                // Finish Exam
+                const result = await rpcRequest('tools/call', {
+                    name: 'caio-finish-exam',
+                    arguments: { examId: examData.id }
+                });
+                showResults(result.structuredContent.results);
+            }
+        };
+
+        elements.prevBtn.onclick = () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                updateUI();
+            }
+        };
+
+        elements.retryBtn.onclick = async () => {
+            const result = await rpcRequest('tools/call', {
+                name: 'caio-retry-exam',
+                arguments: { examId: examData.id }
+            });
+            examData.questions = result.structuredContent.currentQuestion ? [result.structuredContent.currentQuestion] : examData.questions;
+            currentQuestionIndex = 0;
+            answers = {};
+            startTime = Date.now();
+            elements.resultsView.style.display = 'none';
+            elements.examView.style.display = 'block';
+            startTimer();
+            updateUI();
+        };
+
+        // Initialize from host message
+        window.addEventListener('message', (event) => {
+            const message = event.data;
+            if (!message || message.jsonrpc !== "2.0") return;
+
+            if (message.method === 'ui/notifications/tool-result') {
+                const result = message.params.structuredContent;
+                if (result.examId) {
+                    examData = {
+                        id: result.examId,
+                        subject: result.subject,
+                        questions: result.allQuestions || [result.currentQuestion]
+                    };
+                    elements.loading.style.display = 'none';
+                    elements.examView.style.display = 'block';
+                    if (!timerInterval) startTimer();
+                    updateUI();
+                }
+            }
+        });
+
+        // Tell host we are ready
+        window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+    </script>
+</body>
+</html>

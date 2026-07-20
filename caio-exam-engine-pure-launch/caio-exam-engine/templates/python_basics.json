@@ -1,0 +1,48 @@
+{
+  "subject": "أساسيات لغة بايثون (Python Basics)",
+  "questions": [
+    {
+      "id": "py-001",
+      "type": "multiple-choice",
+      "question": "ما هي الكلمة المفتاحية المستخدمة لتعريف دالة في بايثون؟",
+      "options": ["function", "def", "func", "define"],
+      "correct_answer": "def",
+      "explanation": "تستخدم الكلمة المفتاحية 'def' لبدء تعريف دالة جديدة في بايثون."
+    },
+    {
+      "id": "py-002",
+      "type": "true-false",
+      "question": "لغة بايثون هي لغة مفسرة (Interpreted Language).",
+      "options": ["صح", "خطأ"],
+      "correct_answer": "صح",
+      "explanation": "نعم، بايثون لغة مفسرة حيث يتم تنفيذ الكود سطرًا بسطر بواسطة المفسر."
+    },
+    {
+      "id": "py-003",
+      "type": "multiple-select",
+      "question": "أي من التالي يعتبر من أنواع البيانات الأساسية في بايثون؟ (اختر كل ما ينطبق)",
+      "options": ["int", "float", "string", "double"],
+      "correct_answer": ["int", "float", "string"],
+      "explanation": "في بايثون، int للأعداد الصحيحة، float للأعداد العشرية، و string للنصوص. لا يوجد نوع يسمى double بشكل أساسي كما في C++."
+    },
+    {
+      "id": "py-004",
+      "type": "fill-blank",
+      "question": "لإضافة عنصر إلى نهاية قائمة (List)، نستخدم الدالة _______.",
+      "correct_answer": "append",
+      "explanation": "الدالة append() تستخدم لإضافة عنصر واحد في نهاية القائمة."
+    },
+    {
+      "id": "py-005",
+      "type": "essay",
+      "question": "اشرح باختصار الفرق بين القائمة (List) والصف (Tuple) في بايثون.",
+      "correct_answer": "القائمة قابلة للتعديل (Mutable) بينما الصف غير قابل للتعديل (Immutable).",
+      "explanation": "الفرق الجوهري هو أن القوائم يمكن تغيير محتواها بعد إنشائها، بينما الصفوف ثابتة."
+    }
+  ],
+  "settings": {
+    "difficulty": "easy",
+    "estimated_time": 10,
+    "passing_score": 60
+  }
+}
